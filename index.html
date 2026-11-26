@@ -2262,6 +2262,17 @@
               </a>
             </li>
 
+            <li class="nav-item" id="navItemCustomers">
+              <a href="javascript:void(0)" class="nav-link" id="navLinkCustomers" title="Customers">
+                <span class="nav-icon">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"></path>
+                    <circle cx="12" cy="7" r="4"></circle>
+                  </svg>
+                </span>
+                <span class="nav-label">Customers</span>
+              </a>
+            </li>
             <!-- 4. Tasks (Orange badge "6") -->
             <li class="nav-item" id="navItemTasks">
               <a href="javascript:void(0)" class="nav-link" id="navLinkTasks" title="Enquiries">
@@ -3187,6 +3198,30 @@
   </div>
 </section>
 
+<section class="view-panel" id="viewCustomers">
+  <div class="header-row"><div class="header-titles">
+    <div class="eyebrow">USER DATA</div>
+    <h1>Customers</h1>
+    <p>Everyone who has ordered from your store or asked you a question — their name and phone are saved with every order.</p>
+  </div></div>
+  <div class="panel-card">
+    <table class="nm-table">
+      <thead><tr><th>Customer</th><th>Phone</th><th>Piece</th><th>Came via</th><th>Orders</th><th>Spent · sample</th><th>Last active</th></tr></thead>
+      <tbody>
+        <tr><td class="piece">Ayesha Khan</td><td>+91 98••• ••412</td><td>Paisley Pearl Set</td><td><span class="pill info">Placed order</span></td><td>2</td><td>₹11,499</td><td>Today</td></tr>
+        <tr><td class="piece">Ritu Sharma</td><td>+91 99••• ••208</td><td>The Clover Ring</td><td><span class="pill info">Placed order</span></td><td>3</td><td>₹13,999</td><td>Yesterday</td></tr>
+        <tr><td class="piece">Fatima Noor</td><td>+91 97••• ••655</td><td>Amethyst Jhumkas</td><td><span class="pill info">Placed order</span></td><td>4</td><td>₹18,450</td><td>2 days ago</td></tr>
+        <tr><td class="piece">Priya Verma</td><td>+91 96••• ••031</td><td>Mint Leaf Set</td><td><span class="pill info">Placed order</span></td><td>1</td><td>₹6,499</td><td>Today</td></tr>
+        <tr><td class="piece">Sana Sheikh</td><td>+91 98••• ••774</td><td>Emerald-Cut Ring</td><td><span class="pill info">Placed order</span></td><td>1</td><td>₹5,499</td><td>Monday</td></tr>
+        <tr><td class="piece">Zainab Khan</td><td>+91 99••• ••318</td><td>Emerald-Cut Ring</td><td><span class="pill low">Asked in DM</span></td><td>0</td><td>—</td><td>Today</td></tr>
+        <tr><td class="piece">Kavya Reddy</td><td>+91 97••• ••940</td><td>Gulposh Pendant Set</td><td><span class="pill low">Asked in DM</span></td><td>0</td><td>—</td><td>Yesterday</td></tr>
+      </tbody>
+    </table>
+    <p class="nm-note">Sample rows, with phone numbers masked. Your real store already saves the name and phone of every order and every enquiry — once your admin login is switched on, this table fills with your real customers.</p>
+  </div>
+</section>
+
+
 
       </div>
     </main>
@@ -3213,8 +3248,8 @@
       });
 
       // 2. VIEW SWAPPING (GENERIC) WITH BUTTERY TRANSITIONS
-  const viewMap = { dashboard: 'viewDashboard', catalogue: 'viewCatalogue', orders: 'viewOrders', enquiries: 'viewEnquiries' };
-  const navMap = { dashboard: 'navItemDashboard', catalogue: 'navItemContacts', orders: 'navItemDeals', enquiries: 'navItemTasks' };
+  const viewMap = { dashboard: 'viewDashboard', catalogue: 'viewCatalogue', orders: 'viewOrders', customers: 'viewCustomers', enquiries: 'viewEnquiries' };
+  const navMap = { dashboard: 'navItemDashboard', catalogue: 'navItemContacts', orders: 'navItemDeals', customers: 'navItemCustomers', enquiries: 'navItemTasks' };
   let currentKey = 'dashboard', isSwitching = false, exitTimer = null, enterTimer = null;
   function switchView(key) {
     if (key === currentKey || !viewMap[key]) return;
