@@ -37,7 +37,10 @@
       --amber-bg: #FDF3E0;
       --amber-border: #F8DEB5;
       --amber-text: #8A5A12;
-      --badge-orange: #F59E0B;
+      /* Token name kept from the original CRM theme; the VALUE is now bronze ink.
+         Orange was a second accent fighting the foil-gold (anti-slop rule:
+         one accent, spent in one place) — counts now sit in a neutral ink pill. */
+      --badge-orange: #262019;
       
       --radius-panel: 26px;
       --radius-sheet: 30px;
@@ -49,6 +52,26 @@
       --shadow-card: 0 4px 16px rgba(23, 17, 10, 0.04);
       --shadow-card-hover: 0 12px 32px rgba(23, 17, 10, 0.08);
       --shadow-pill: 0 2px 8px rgba(23, 17, 10, 0.04);
+
+      /* Anti-slop pass (2026-11-28 — Omar Farook dashboard rules, ANTISLOP.md (a)):
+         components are specced numerically, not eyeballed. One button height,
+         a 4px spacing grid, ONE card surface for every card on the page, and a
+         real type scale (display / h1 / h2 / body / small / label).
+         Accent discipline: the foil-gold gradient is spent ONLY on the primary
+         action, and gold marks the active nav state; --data-bronze is the muted
+         data-ink for charts/gauges so data never competes with the accent.
+         Icon spec: every UI icon is drawn at stroke-width 2 (the set was a mix
+         of 2 / 2.2 / 2.5 / 3 before); wider strokes that remain (5, 15) are
+         gauge/donut geometry, not icons. */
+      --btn-h: 40px;
+      --card-surface: var(--card-bg);
+      --data-bronze: #8A6D3B;
+      --fs-display: 28px;
+      --fs-h1: 32px;
+      --fs-h2: 17px;
+      --fs-body: 14px;
+      --fs-sm: 13px;
+      --fs-label: 11px;
     }
 
     *, *::before, *::after {
@@ -94,7 +117,7 @@
       left: 0;
       width: 320px;
       height: 280px;
-      background: radial-gradient(circle at 80px 70px, rgba(163, 175, 90, 0.28) 0%, transparent 70%);
+      background: radial-gradient(circle at 80px 70px, rgba(201, 162, 77, 0.30) 0%, transparent 70%);
       pointer-events: none;
       z-index: 1;
     }
@@ -232,6 +255,26 @@
       position: relative;
     }
 
+    /* Sidebar grouped by job (anti-slop rule: grouped hierarchy, not one flat
+       list) — a quiet label heads each group: Overview / Store / People.
+       Labels hide when the sidebar collapses and on phone (horizontal pills). */
+    .nav-group-label {
+      font-size: 10.5px;
+      font-weight: 800;
+      letter-spacing: 1.6px;
+      text-transform: uppercase;
+      color: rgba(255, 255, 255, 0.42);
+      padding: 12px 14px 2px 14px;
+    }
+
+    .nav-group-label:first-child {
+      padding-top: 0;
+    }
+
+    .sidebar.collapsed .nav-group-label {
+      display: none;
+    }
+
     .nav-item {
       position: relative;
     }
@@ -284,7 +327,7 @@
       padding: 1px 7px;
       border-radius: 999px;
       line-height: 1.4;
-      box-shadow: 0 2px 6px rgba(245, 158, 11, 0.4);
+      box-shadow: 0 2px 6px rgba(23, 17, 10, 0.35);
     }
 
     /* ==========================================================================
@@ -314,6 +357,13 @@
     .nav-item.active .nav-link:hover {
       background: var(--sheet-bg);
       color: var(--ink);
+    }
+
+    /* Foil-gold in the nav is spent in exactly one place: the active item's
+       icon (anti-slop rule: one accent, one place). The pill itself stays the
+       cream sheet colour — that seamless join IS the page's signature. */
+    .nav-item.active .nav-icon {
+      color: var(--accent-emerald-dark);
     }
 
     /* Inverted concave fillets on active pill */
@@ -563,7 +613,7 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      border-bottom: 1px solid rgba(228, 234, 228, 0.7);
+      border-bottom: 1px solid var(--card-border);
       background: transparent;
       position: sticky;
       top: 0;
@@ -574,7 +624,8 @@
       background: #FFFFFF;
       border: 1px solid var(--card-border);
       border-radius: 999px;
-      padding: 6px 14px;
+      height: var(--btn-h);
+      padding: 0 14px;
       font-size: 13px;
       font-weight: 600;
       color: var(--ink);
@@ -597,9 +648,12 @@
       gap: 12px;
     }
 
+    /* Search is a TRIGGER, not a parked input (anti-slop rule: search lives in
+       the ⌘K command palette). The pill keeps the old input's silhouette so the
+       topbar reads the same; clicking it — or pressing ⌘K — opens the palette. */
     .search-bar {
       width: 320px;
-      height: 38px;
+      height: var(--btn-h);
       border-radius: 999px;
       background: #F3EDE0;
       display: flex;
@@ -608,12 +662,19 @@
       gap: 10px;
       border: 1px solid transparent;
       transition: all 0.2s ease;
+      cursor: pointer;
+      font-family: inherit;
+      text-align: left;
     }
 
-    .search-bar:focus-within {
+    .search-bar:hover {
       background: #FFFFFF;
-      border-color: var(--accent-emerald);
-      box-shadow: 0 0 0 3px rgba(163, 127, 44, 0.12);
+      border-color: #DCD2BC;
+    }
+
+    .search-bar:focus-visible {
+      outline: 2px solid var(--accent-emerald);
+      outline-offset: 2px;
     }
 
     .search-icon {
@@ -622,24 +683,18 @@
       height: 15px;
     }
 
-    .search-input {
+    .search-placeholder {
       flex: 1;
-      border: none;
-      background: transparent;
-      font-family: inherit;
       font-size: 13px;
-      color: var(--ink);
-      outline: none;
-    }
-
-    .search-input::placeholder {
       color: var(--subtle);
-      font-size: 13px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .search-kbd {
-      background: #DFE3DF;
-      color: #55625A;
+      background: #EFE7D3;
+      color: var(--muted);
       font-size: 11px;
       font-weight: 600;
       padding: 2px 6px;
@@ -647,8 +702,8 @@
     }
 
     .bell-button {
-      width: 38px;
-      height: 38px;
+      width: var(--btn-h);
+      height: var(--btn-h);
       border-radius: 50%;
       background: #FFFFFF;
       border: 1px solid var(--card-border);
@@ -677,39 +732,42 @@
       border: 1.5px solid #FFFFFF;
     }
 
+    /* Neutral cream circle — the foil-gold gradient used to live here too, but
+       the accent is spent in ONE place now: the "+ New order" primary action.
+       This stays a quiet bronze-on-cream utility button beside the bell. */
     .add-action-button {
-      width: 38px;
-      height: 38px;
+      width: var(--btn-h);
+      height: var(--btn-h);
       border-radius: 50%;
-      background: linear-gradient(135deg, var(--accent-emerald) 0%, var(--accent-emerald-dark) 100%);
-      border: none;
-      color: #FFFFFF;
+      background: #FFFFFF;
+      border: 1px solid var(--card-border);
+      color: var(--accent-emerald-dark);
       display: flex;
       align-items: center;
       justify-content: center;
       cursor: pointer;
-      box-shadow: 0 4px 12px rgba(124, 90, 30, 0.35);
+      box-shadow: var(--shadow-pill);
       transition: all 0.2s ease;
     }
 
     .add-action-button:hover {
       transform: scale(1.05);
-      box-shadow: 0 6px 16px rgba(124, 90, 30, 0.45);
+      box-shadow: var(--shadow-card);
     }
 
-    /* Content Body Container */
+    /* Content Body Container — gaps on the 4px grid (24px) */
     .sheet-body {
       padding: 28px 32px 36px 32px;
       display: flex;
       flex-direction: column;
-      gap: 22px;
+      gap: 24px;
     }
 
     /* Views container & view transitions */
     .view-panel {
       display: none;
       flex-direction: column;
-      gap: 22px;
+      gap: 24px;
     }
 
     .view-panel.active {
@@ -747,24 +805,11 @@
       animation: viewBlockEnter 480ms cubic-bezier(0.22, 1, 0.36, 1) both;
     }
 
-    .view-panel.view-enter > *:nth-child(1) {
-      animation-delay: 0ms;
-    }
-
-    .view-panel.view-enter > *:nth-child(2) {
-      animation-delay: 45ms;
-    }
-
-    .view-panel.view-enter > *:nth-child(3) {
-      animation-delay: 90ms;
-    }
-
-    .view-panel.view-enter > *:nth-child(4) {
-      animation-delay: 135ms;
-    }
-
-    .view-panel.view-enter > *:nth-child(5) {
-      animation-delay: 180ms;
+    /* Stagger via sibling-index() (Modern Web Guidance legacy-scan finding):
+       one rule replaces the five repetitive :nth-child delay rules. Browsers
+       without sibling-index() simply animate the blocks in together. */
+    .view-panel.view-enter > * {
+      animation-delay: calc((sibling-index() - 1) * 45ms);
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -816,7 +861,7 @@
     }
 
     .headline-h1 {
-      font-size: 32px;
+      font-size: var(--fs-h1);
       font-weight: 800;
       color: var(--ink);
       letter-spacing: -0.6px;
@@ -825,7 +870,7 @@
     }
 
     .header-subline {
-      font-size: 14px;
+      font-size: var(--fs-body);
       color: var(--muted);
       margin-top: 4px;
       font-weight: 500;
@@ -865,18 +910,59 @@
       font-weight: 700;
       border: none;
       border-radius: 999px;
-      padding: 10px 20px;
+      height: var(--btn-h);
+      padding: 0 20px;
       display: inline-flex;
       align-items: center;
       gap: 6px;
       cursor: pointer;
       box-shadow: 0 4px 14px rgba(124, 90, 30, 0.3);
       transition: all 0.2s ease;
+      /* The sheen sweep (::after) needs a positioned, clipped host */
+      position: relative;
+      overflow: hidden;
     }
 
     .pill-action-button:hover {
       transform: translateY(-1px);
       box-shadow: 0 6px 18px rgba(124, 90, 30, 0.4);
+    }
+
+    /* Primary CTA win-hover (anti-slop rule: a dead, static CTA is slop — the
+       button should feel like a win). The label rolls up to the outcome line
+       while a soft gold sheen crosses the pill. Tasteful, no gimmicks: one
+       220ms roll + one 500ms sheen, both on hover/focus only. */
+    .cta-swap {
+      position: relative;
+      display: inline-block;
+      height: 18px;
+      overflow: hidden;
+    }
+
+    .cta-face {
+      display: block;
+      height: 18px;
+      line-height: 18px;
+      transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .pill-action-button:hover .cta-face,
+    .pill-action-button:focus-visible .cta-face {
+      transform: translateY(-18px);
+    }
+
+    .pill-action-button::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(105deg, transparent 40%, rgba(255, 255, 255, 0.35) 50%, transparent 60%);
+      transform: translateX(-120%);
+      transition: transform 500ms ease;
+      pointer-events: none;
+    }
+
+    .pill-action-button:hover::after {
+      transform: translateX(120%);
     }
 
     /* ==========================================================================
@@ -885,14 +971,14 @@
     .stat-cards-grid {
       display: grid;
       grid-template-columns: repeat(5, 1fr);
-      gap: 14px;
+      gap: 16px;
     }
 
     .stat-card {
-      background: var(--card-bg);
+      background: var(--card-surface);
       border: 1px solid var(--card-border);
       border-radius: var(--radius-card);
-      padding: 18px 20px;
+      padding: 20px;
       box-shadow: var(--shadow-card);
       display: flex;
       flex-direction: column;
@@ -938,7 +1024,7 @@
     }
 
     .stat-value {
-      font-size: 28px;
+      font-size: var(--fs-display);
       font-weight: 800;
       color: var(--ink);
       letter-spacing: -0.6px;
@@ -987,14 +1073,14 @@
     .insights-strip {
       background: linear-gradient(135deg, var(--mint-container-from) 0%, var(--mint-container-to) 100%);
       border-radius: var(--radius-card);
-      padding: 10px 12px;
+      padding: 12px;
       display: flex;
       align-items: stretch;
       gap: 12px;
     }
 
     .insights-badge-tile {
-      background: #FFFFFF;
+      background: var(--card-surface);
       border-radius: var(--radius-pill);
       padding: 12px 18px;
       display: flex;
@@ -1006,11 +1092,13 @@
       min-width: 96px;
     }
 
+    /* The INSIGHTS tile icon is bronze ink now — gold fill here was a second
+       spend of the accent (anti-slop rule: one accent, one place). */
     .insights-square-icon {
       width: 28px;
       height: 28px;
       border-radius: 8px;
-      background: var(--accent-emerald);
+      background: var(--ink);
       color: #FFFFFF;
       display: flex;
       align-items: center;
@@ -1026,8 +1114,8 @@
     }
 
     .insight-pill-card {
-      background: #FFFFFF;
-      border: 1px solid rgba(228, 234, 228, 0.7);
+      background: var(--card-surface);
+      border: 1px solid var(--card-border);
       border-radius: var(--radius-pill);
       padding: 12px 14px;
       flex: 1;
@@ -1064,24 +1152,16 @@
       margin-top: 1px;
     }
 
-    .insight-icon-chip.peach {
-      background: #FEF0E6;
-      color: #D97706;
-    }
-
-    .insight-icon-chip.mint {
-      background: #E6F4EA;
-      color: var(--accent-emerald);
-    }
-
-    .insight-icon-chip.rose {
-      background: #FEECEB;
-      color: #E11D48;
-    }
-
+    /* All four insight chips share ONE cream-and-bronze treatment — before,
+       each pill carried its own accent (peach / mint / rose / pink), which is
+       exactly the accent-spread the anti-slop rules call out. The meaning is
+       in the words; the chip stays neutral. */
+    .insight-icon-chip.peach,
+    .insight-icon-chip.mint,
+    .insight-icon-chip.rose,
     .insight-icon-chip.pink {
-      background: #FDF2F4;
-      color: #BE185D;
+      background: var(--mint-chip);
+      color: var(--accent-emerald-dark);
     }
 
     .insight-pill-text {
@@ -1120,11 +1200,15 @@
       gap: 20px;
     }
 
+    /* ONE card style across all five sections (anti-slop rule): every card —
+       panel, stat, task row, progress rail — shares --card-surface, the same
+       border, radius and shadow. Before this pass panels were pure #FFFFFF
+       while stat cards were #FFFDF7, and task rows had their own radius. */
     .panel-card {
-      background: #FFFFFF;
+      background: var(--card-surface);
       border: 1px solid var(--card-border);
       border-radius: var(--radius-card);
-      padding: 22px;
+      padding: 24px;
       box-shadow: var(--shadow-card);
       display: flex;
       flex-direction: column;
@@ -1143,7 +1227,7 @@
     }
 
     .card-h2 {
-      font-size: 17px;
+      font-size: var(--fs-h2);
       font-weight: 800;
       color: var(--ink);
       letter-spacing: -0.3px;
@@ -1179,7 +1263,7 @@
     }
 
     .toggle-option.active {
-      background: #FFFFFF;
+      background: var(--card-surface);
       color: var(--ink);
       font-weight: 700;
       box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
@@ -1273,7 +1357,7 @@
     }
 
     .bullet-best {
-      background: #CBD5E1;
+      background: #D8CDB4;
     }
 
     .legend-amount {
@@ -1306,7 +1390,7 @@
        TASKS VIEW SPECIFICS
        ========================================================================== */
     .tasks-action-bar {
-      background: #FFFFFF;
+      background: var(--card-surface);
       border: 1px solid var(--card-border);
       border-radius: 999px;
       padding: 6px 8px 6px 16px;
@@ -1437,15 +1521,15 @@
     }
 
     .task-item-card {
-      background: #FFFFFF;
+      background: var(--card-surface);
       border: 1px solid var(--card-border);
-      border-radius: 14px;
+      border-radius: var(--radius-card);
       padding: 14px 18px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 14px;
-      box-shadow: 0 2px 8px rgba(23, 17, 10, 0.03);
+      box-shadow: var(--shadow-card);
       transition: all 0.2s ease;
     }
 
@@ -1468,7 +1552,7 @@
       height: 20px;
       min-width: 20px;
       border-radius: 50%;
-      border: 2px solid #CBD5E1;
+      border: 2px solid #C9BBA0;
       background: transparent;
       cursor: pointer;
       display: flex;
@@ -1545,10 +1629,10 @@
 
     /* Tasks Right Rail Card */
     .tasks-progress-card {
-      background: #FFFFFF;
+      background: var(--card-surface);
       border: 1px solid var(--card-border);
       border-radius: var(--radius-card);
-      padding: 22px;
+      padding: 24px;
       box-shadow: var(--shadow-card);
       display: flex;
       flex-direction: column;
@@ -1639,6 +1723,161 @@
       stroke: #F3EDE0;
       stroke-width: 1;
       stroke-dasharray: 4 4;
+    }
+
+    /* ==========================================================================
+       COMMAND PALETTE (⌘K) — the page's one floating element, built to the
+       anti-slop floating spec: pill form, translucent surface + backdrop blur,
+       1px inner highlight, two-layer shadow (tight contact + soft ambient),
+       150ms ease-out. Native <dialog> + showModal() per Modern Web Guidance:
+       focus containment, Esc, inert background and focus return are free;
+       entry animation uses @starting-style + allow-discrete.
+       ========================================================================== */
+    .cmdk {
+      border: none;
+      padding: 0;
+      width: min(560px, calc(100vw - 32px));
+      margin: 12vh auto 0;
+      border-radius: 24px;
+      background: rgba(250, 246, 238, 0.85);
+      backdrop-filter: blur(18px) saturate(1.4);
+      -webkit-backdrop-filter: blur(18px) saturate(1.4);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.65), 0 2px 6px rgba(23, 17, 10, 0.12), 0 24px 56px rgba(23, 17, 10, 0.28);
+      color: var(--ink);
+      font-family: inherit;
+      overflow: hidden;
+      opacity: 0;
+      transition-property: opacity, transform, display, overlay;
+      transition-duration: 150ms;
+      transition-timing-function: ease-out;
+      transition-behavior: allow-discrete;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .cmdk {
+        transform: translateY(8px) scale(0.98);
+      }
+    }
+
+    .cmdk[open] {
+      opacity: 1;
+      @starting-style {
+        opacity: 0;
+      }
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .cmdk[open] {
+        transform: translateY(0) scale(1);
+        @starting-style {
+          transform: translateY(8px) scale(0.98);
+        }
+      }
+    }
+
+    /* Scroll containment (MWG prevent-page-scroll-under-modal-dialog):
+       gestures over the backdrop or inside the palette must not chain to the
+       sheet behind it. Never lock scroll via overflow:hidden on html/body. */
+    .cmdk:modal {
+      overscroll-behavior: contain;
+    }
+
+    .cmdk::backdrop {
+      background: rgba(23, 17, 10, 0);
+      overflow: hidden;
+      overscroll-behavior: contain;
+      transition-property: background-color, display, overlay;
+      transition-duration: 150ms;
+      transition-timing-function: ease-out;
+      transition-behavior: allow-discrete;
+    }
+
+    .cmdk[open]::backdrop {
+      background: rgba(23, 17, 10, 0.42);
+      @starting-style {
+        background: rgba(23, 17, 10, 0);
+      }
+    }
+
+    .cmdk-search-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 16px 18px;
+      border-bottom: 1px solid rgba(233, 224, 205, 0.9);
+    }
+
+    .cmdk-input {
+      flex: 1;
+      border: none;
+      background: transparent;
+      font-family: inherit;
+      font-size: 15px;
+      color: var(--ink);
+      outline: none;
+      min-width: 0;
+    }
+
+    .cmdk-input::placeholder {
+      color: var(--subtle);
+    }
+
+    .cmdk-list {
+      list-style: none;
+      max-height: 324px;
+      overflow-y: auto;
+      padding: 8px;
+    }
+
+    .cmdk-group {
+      font-size: 10.5px;
+      font-weight: 800;
+      letter-spacing: 1.4px;
+      text-transform: uppercase;
+      color: var(--subtle);
+      padding: 10px 10px 4px 10px;
+    }
+
+    .cmdk-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px;
+      border-radius: 12px;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .cmdk-item-sub {
+      margin-left: auto;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    .cmdk-item.selected {
+      background: #FFFFFF;
+      box-shadow: var(--shadow-pill);
+    }
+
+    .cmdk-empty {
+      padding: 20px 18px;
+      font-size: 13.5px;
+      color: var(--muted);
+      text-align: center;
+    }
+
+    .cmdk-foot {
+      display: flex;
+      gap: 16px;
+      padding: 10px 18px;
+      border-top: 1px solid rgba(233, 224, 205, 0.9);
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--subtle);
     }
 
     /* Custom scrollbars */
@@ -1759,6 +1998,11 @@
 
       .nav-item {
         flex-shrink: 0;
+      }
+
+      /* Group labels have no place in the horizontal phone pill row */
+      .nav-group-label {
+        display: none;
       }
 
       .nav-link {
@@ -2206,15 +2450,18 @@
 
           <!-- Chevron Collapse Button at Sheet Edge -->
           <button class="collapse-button" id="sidebarCollapseBtn" aria-label="Toggle sidebar collapse" title="Collapse sidebar">
-            <svg class="collapse-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <svg class="collapse-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <polyline points="15 18 9 12 15 6"></polyline>
             </svg>
           </button>
         </div>
 
-        <!-- Main Navigation Pills -->
+        <!-- Main Navigation Pills — grouped by job (anti-slop rule: grouped
+             hierarchy): Overview / Store / People -->
         <nav aria-label="Main Navigation">
           <ul class="nav-group">
+
+            <li class="nav-group-label" aria-hidden="true">Overview</li>
 
             <!-- 1. Dashboard (Active by default) -->
             <li class="nav-item active" id="navItemDashboard">
@@ -2231,6 +2478,8 @@
                 <span class="nav-label">Dashboard</span>
               </a>
             </li>
+
+            <li class="nav-group-label" aria-hidden="true">Store</li>
 
             <!-- 2. Contacts -->
             <li class="nav-item" id="navItemContacts">
@@ -2261,6 +2510,8 @@
                 <span class="nav-label">Orders</span>
               </a>
             </li>
+
+            <li class="nav-group-label" aria-hidden="true">People</li>
 
             <li class="nav-item" id="navItemCustomers">
               <a href="javascript:void(0)" class="nav-link" id="navLinkCustomers" title="Customers">
@@ -2337,7 +2588,7 @@
             <line x1="3" y1="10" x2="21" y2="10"></line>
           </svg>
           <span>Thu, Nov 26</span>
-          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <polyline points="9 18 15 12 9 6"></polyline>
           </svg>
         </div>
@@ -2345,14 +2596,14 @@
         <!-- Right actions cluster -->
         <div class="topbar-right">
           <!-- Search Pill -->
-          <span class="sample-chip">Demo · Sample data</span><div class="search-bar">
-            <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <span class="sample-chip">Demo · Sample data</span><button type="button" class="search-bar" id="searchTrigger" aria-haspopup="dialog" title="Search — or press ⌘K">
+            <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <circle cx="11" cy="11" r="8"></circle>
               <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
             </svg>
-            <input type="text" class="search-input" id="globalSearchInput" placeholder="Search pieces, orders, customers…" aria-label="Search">
+            <span class="search-placeholder">Search pieces, orders, customers…</span>
             <kbd class="search-kbd">⌘K</kbd>
-          </div>
+          </button>
 
           <!-- Notification Bell -->
           <button class="bell-button" title="Notifications" aria-label="Notifications">
@@ -2365,7 +2616,7 @@
 
           <!-- Dark green circular + button -->
           <button class="add-action-button" title="Create new" aria-label="Create new">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <line x1="12" y1="5" x2="12" y2="19"></line>
               <line x1="5" y1="12" x2="19" y2="12"></line>
             </svg>
@@ -2388,7 +2639,10 @@
                 <span class="eyebrow-dot"></span>
                 <span>OVERVIEW</span>
               </div>
-              <h1 class="headline-h1">Welcome back, Saba</h1>
+              <!-- No greeting banner (anti-slop rule): the page opens on useful
+                   context — the period itself is the title, and the subline
+                   carries today's work. Saba's name lives in the user card. -->
+              <h1 class="headline-h1">November 2026</h1>
               <p class="header-subline">You have 6 open enquiries and 3 orders to dispatch today.</p>
             </div>
             <div class="header-actions">
@@ -2408,11 +2662,11 @@
                 <span>Customize</span>
               </button>
               <button class="pill-action-button">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                   <line x1="12" y1="5" x2="12" y2="19"></line>
                   <line x1="5" y1="12" x2="19" y2="12"></line>
                 </svg>
-                <span>+ New order</span>
+                <span class="cta-swap"><span class="cta-face">+ New order</span><span class="cta-face" aria-hidden="true">Sell one more today ✦</span></span>
               </button>
             </div>
           </div>
@@ -2425,7 +2679,7 @@
               <div class="stat-row-1">
                 <div class="stat-chip">
                   <!-- Dollar currency SVG -->
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <line x1="12" y1="1" x2="12" y2="23"></line>
                     <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
                   </svg>
@@ -2433,7 +2687,7 @@
                 <span class="stat-label">Revenue (sample)</span>
               </div>
               <div class="stat-row-2">
-                <span class="stat-value">₹1.71L</span>
+                <span class="stat-value" data-count="171000" data-format="lakh">₹1.71L</span>
                 <span class="stat-suffix">this month</span>
               </div>
               <div class="stat-row-3">
@@ -2459,7 +2713,7 @@
               <div class="stat-row-1">
                 <div class="stat-chip">
                   <!-- Pipeline SVG -->
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect>
                     <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path>
                   </svg>
@@ -2467,7 +2721,7 @@
                 <span class="stat-label">Orders this month</span>
               </div>
               <div class="stat-row-2">
-                <span class="stat-value">38</span>
+                <span class="stat-value" data-count="38" data-format="int">38</span>
                 <span class="stat-suffix">5 to dispatch</span>
               </div>
               <div class="stat-row-3">
@@ -2493,7 +2747,7 @@
               <div class="stat-row-1">
                 <div class="stat-chip">
                   <!-- Target / Bullseye SVG -->
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <circle cx="12" cy="12" r="10"></circle>
                     <circle cx="12" cy="12" r="6"></circle>
                     <circle cx="12" cy="12" r="2"></circle>
@@ -2502,7 +2756,7 @@
                 <span class="stat-label">Enquiry conversion</span>
               </div>
               <div class="stat-row-2">
-                <span class="stat-value">41</span>
+                <span class="stat-value" data-count="41" data-format="int">41</span>
                 <span class="stat-suffix">%</span>
               </div>
               <div class="stat-row-3">
@@ -2528,7 +2782,7 @@
               <div class="stat-row-1">
                 <div class="stat-chip">
                   <!-- User Plus SVG -->
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
                     <circle cx="8.5" cy="7" r="4"></circle>
                     <line x1="20" y1="8" x2="20" y2="14"></line>
@@ -2538,7 +2792,7 @@
                 <span class="stat-label">Open enquiries</span>
               </div>
               <div class="stat-row-2">
-                <span class="stat-value">6</span>
+                <span class="stat-value" data-count="6" data-format="int">6</span>
                 <span class="stat-suffix">this month</span>
               </div>
               <div class="stat-row-3">
@@ -2564,7 +2818,7 @@
               <div class="stat-row-1">
                 <div class="stat-chip">
                   <!-- Eye SVG -->
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
                     <circle cx="12" cy="12" r="3"></circle>
                   </svg>
@@ -2572,7 +2826,7 @@
                 <span class="stat-label">Store visitors</span>
               </div>
               <div class="stat-row-2">
-                <span class="stat-value">2,847</span>
+                <span class="stat-value" data-count="2847" data-format="comma">2,847</span>
                 <span class="stat-suffix">this month</span>
               </div>
               <div class="stat-row-3">
@@ -2612,7 +2866,7 @@
             <div data-goto="catalogue" class="insight-pill-card">
               <div class="insight-pill-top">
                 <div class="insight-icon-chip peach">
-                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect>
                     <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path>
                   </svg>
@@ -2628,7 +2882,7 @@
             <div class="insight-pill-card">
               <div class="insight-pill-top">
                 <div class="insight-icon-chip mint">
-                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <circle cx="12" cy="12" r="10"></circle>
                     <circle cx="12" cy="12" r="6"></circle>
                     <circle cx="12" cy="12" r="2"></circle>
@@ -2645,7 +2899,7 @@
             <div data-goto="enquiries" class="insight-pill-card">
               <div class="insight-pill-top">
                 <div class="insight-icon-chip rose">
-                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
                     <circle cx="12" cy="7" r="4"></circle>
                   </svg>
@@ -2661,7 +2915,7 @@
             <div class="insight-pill-card" id="insightPillTasks" data-goto="orders">
               <div class="insight-pill-top">
                 <div class="insight-icon-chip pink">
-                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <circle cx="12" cy="12" r="10"></circle>
                     <polyline points="12 6 12 12 16 14"></polyline>
                   </svg>
@@ -2753,9 +3007,9 @@
 
                   <!-- ================= DATASET 1: REVENUE ================= -->
                   <g id="datasetRevenueGroup">
-                    <!-- Dashed Target Line below actuals -->
+                    <!-- Dashed Target Line below actuals (warm taupe — slate grey was a leftover default) -->
                     <path d="M 65,148 C 163,142 261,130 359,118 C 457,106 555,88 605,82"
-                          fill="none" stroke="#94A3B8" stroke-width="1.5" stroke-dasharray="5 5" />
+                          fill="none" stroke="#B4A582" stroke-width="1.5" stroke-dasharray="5 5" />
 
                     <!-- Filled Area under Actuals (Jan to Nov) -->
                     <path d="M 65,200 L 65,130 C 114,124 163,126 212,118 C 261,110 310,114 359,96 C 408,88 457,80 506,72 C 530,68 542,52 555,50 L 555,200 Z"
@@ -2767,14 +3021,14 @@
 
                     <!-- Solid Emerald Line Jan-Nov -->
                     <path d="M 65,130 C 114,124 163,126 212,118 C 261,110 310,114 359,96 C 408,88 457,80 506,72 C 530,68 542,52 555,50"
-                          fill="none" stroke="#A37F2C" stroke-width="2.5" stroke-linecap="round" />
+                          fill="none" stroke="#A37F2C" stroke-width="2" stroke-linecap="round" />
 
                     <!-- Dotted Forecast Line Nov to Dec -->
                     <path d="M 555,50 C 580,42 595,36 605,34"
-                          fill="none" stroke="#A37F2C" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="4 4" />
+                          fill="none" stroke="#A37F2C" stroke-width="2" stroke-linecap="round" stroke-dasharray="4 4" />
 
                     <!-- Nov Actual Open Circle Marker -->
-                    <circle cx="555" cy="50" r="5" fill="#FFFFFF" stroke="#A37F2C" stroke-width="2.5" />
+                    <circle cx="555" cy="50" r="5" fill="#FFFFFF" stroke="#A37F2C" stroke-width="2" />
 
                     <!-- Nov Highlight Badge -->
                     <rect x="518" y="22" width="74" height="20" rx="6" fill="#262019" />
@@ -2785,7 +3039,7 @@
                   <g id="datasetDealsGroup" style="display: none;">
                     <!-- Dashed Target Line for Deals -->
                     <path d="M 65,155 C 163,148 261,135 359,122 C 457,110 555,95 605,88"
-                          fill="none" stroke="#94A3B8" stroke-width="1.5" stroke-dasharray="5 5" />
+                          fill="none" stroke="#B4A582" stroke-width="1.5" stroke-dasharray="5 5" />
 
                     <!-- Deals Area -->
                     <path d="M 65,200 L 65,142 C 114,136 163,130 212,122 C 261,116 310,105 359,102 C 408,94 457,86 506,78 C 530,72 542,66 555,62 L 555,200 Z"
@@ -2797,14 +3051,14 @@
 
                     <!-- Solid Line for Deals Jan-Nov -->
                     <path d="M 65,142 C 114,136 163,130 212,122 C 261,116 310,105 359,102 C 408,94 457,86 506,78 C 530,72 542,66 555,62"
-                          fill="none" stroke="#A37F2C" stroke-width="2.5" stroke-linecap="round" />
+                          fill="none" stroke="#A37F2C" stroke-width="2" stroke-linecap="round" />
 
                     <!-- Dotted Forecast for Deals Nov to Dec -->
                     <path d="M 555,62 C 580,54 595,48 605,44"
-                          fill="none" stroke="#A37F2C" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="4 4" />
+                          fill="none" stroke="#A37F2C" stroke-width="2" stroke-linecap="round" stroke-dasharray="4 4" />
 
                     <!-- Deals Marker -->
-                    <circle cx="555" cy="62" r="5" fill="#FFFFFF" stroke="#A37F2C" stroke-width="2.5" />
+                    <circle cx="555" cy="62" r="5" fill="#FFFFFF" stroke="#A37F2C" stroke-width="2" />
 
                     <!-- Deals Badge -->
                     <rect x="515" y="32" width="80" height="20" rx="6" fill="#262019" />
@@ -2826,7 +3080,7 @@
                     </div>
                     <a href="javascript:void(0)" class="report-link" title="View Full Report">
                       <span>Report</span>
-                      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                         <polyline points="9 18 15 12 9 6"></polyline>
                       </svg>
                     </a>
@@ -2835,9 +3089,10 @@
                   <!-- Thick Emerald Ring Gauge (SVG Arc, ~270°) -->
                   <div class="gauge-wrap">
                     <svg class="gauge-svg-element" viewBox="0 0 220 130">
-                      <!-- Background light track -->
+                      <!-- Background track — warm cream (was a green-grey #EBF2ED,
+                           a leftover default tint outside the gold editorial theme) -->
                       <path d="M 32 115 A 78 78 0 1 1 188 115"
-                            fill="none" stroke="#EBF2ED" stroke-width="15" stroke-linecap="round" />
+                            fill="none" stroke="#EFE7D3" stroke-width="15" stroke-linecap="round" />
                       <!-- Active emerald arc (69% progress) -->
                       <!-- Arc circumference of ~270 deg (approx 367) -> 69% is ~253, offset 114 -->
                       <path d="M 32 115 A 78 78 0 1 1 188 115"
@@ -2879,7 +3134,7 @@
                 <!-- Amber Alert Strip -->
                 <div class="amber-warning-strip">
                   <span class="warning-icon">
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                       <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
                       <line x1="12" y1="9" x2="12" y2="13"></line>
                       <line x1="12" y1="17" x2="12.01" y2="17"></line>
@@ -2912,11 +3167,11 @@
             </div>
             <div class="header-actions">
               <button class="pill-action-button" id="btnHeaderNewTask">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                   <line x1="12" y1="5" x2="12" y2="19"></line>
                   <line x1="5" y1="12" x2="19" y2="12"></line>
                 </svg>
-                <span>+ New order</span>
+                <span class="cta-swap"><span class="cta-face">+ New order</span><span class="cta-face" aria-hidden="true">Sell one more today ✦</span></span>
               </button>
             </div>
           </div>
@@ -2962,7 +3217,7 @@
             </button>
 
             <button class="task-submit-btn" id="newTaskSubmitBtn" title="Add Task">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <line x1="5" y1="12" x2="19" y2="12"></line>
                 <polyline points="12 5 19 12 12 19"></polyline>
               </svg>
@@ -2988,7 +3243,7 @@
               <div class="task-item-card" data-category="Call">
                 <div class="task-left-cluster">
                   <button class="task-checkbox" aria-label="Mark task done">
-                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                       <polyline points="20 6 9 17 4 12"></polyline>
                     </svg>
                   </button>
@@ -3004,7 +3259,7 @@
               <div class="task-item-card" data-category="Email">
                 <div class="task-left-cluster">
                   <button class="task-checkbox" aria-label="Mark task done">
-                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                       <polyline points="20 6 9 17 4 12"></polyline>
                     </svg>
                   </button>
@@ -3020,7 +3275,7 @@
               <div class="task-item-card" data-category="Meeting">
                 <div class="task-left-cluster">
                   <button class="task-checkbox" aria-label="Mark task done">
-                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                       <polyline points="20 6 9 17 4 12"></polyline>
                     </svg>
                   </button>
@@ -3036,7 +3291,7 @@
               <div class="task-item-card" data-category="Email">
                 <div class="task-left-cluster">
                   <button class="task-checkbox" aria-label="Mark task done">
-                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                       <polyline points="20 6 9 17 4 12"></polyline>
                     </svg>
                   </button>
@@ -3052,7 +3307,7 @@
               <div class="task-item-card" data-category="Call">
                 <div class="task-left-cluster">
                   <button class="task-checkbox" aria-label="Mark task done">
-                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                       <polyline points="20 6 9 17 4 12"></polyline>
                     </svg>
                   </button>
@@ -3073,7 +3328,7 @@
                 <div class="progress-donut-box">
                   <svg width="64" height="64" viewBox="0 0 64 64">
                     <!-- Background circle -->
-                    <circle cx="32" cy="32" r="25" fill="none" stroke="#EBF2ED" stroke-width="5" />
+                    <circle cx="32" cy="32" r="25" fill="none" stroke="#EFE7D3" stroke-width="5" />
                     <!-- Progress ring (20% of 2*pi*25 ≈ 157.08 is ~31.42, offset 125.66) -->
                     <circle id="dailyProgressRing" cx="32" cy="32" r="25" fill="none" stroke="#A37F2C" stroke-width="5"
                             stroke-linecap="round"
@@ -3107,7 +3362,7 @@
 
                 <div class="by-type-row">
                   <div class="by-type-label">
-                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#6366F1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#8A6D3B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                       <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
                       <polyline points="22,6 12,13 2,6"></polyline>
                     </svg>
@@ -3118,7 +3373,7 @@
 
                 <div class="by-type-row">
                   <div class="by-type-label">
-                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#F59E0B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#8A6D3B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                       <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
                       <line x1="16" y1="2" x2="16" y2="6"></line>
                       <line x1="8" y1="2" x2="8" y2="6"></line>
@@ -3149,9 +3404,9 @@
 
 <section class="view-panel" id="viewCatalogue">
   <div class="header-row"><div class="header-titles">
-    <div class="eyebrow">CATALOGUE</div>
-    <h1>Catalogue</h1>
-    <p>9 pieces live on your store. Prices are sample for now — your real price list replaces them the day you send it.</p>
+    <div class="eyebrow"><span class="eyebrow-dot"></span><span>CATALOGUE</span></div>
+    <h1 class="headline-h1">Catalogue</h1>
+    <p class="header-subline">9 pieces live on your store. Prices are sample for now — your real price list replaces them the day you send it.</p>
   </div></div>
   <div class="panel-card">
     <table class="nm-table">
@@ -3174,9 +3429,9 @@
 
 <section class="view-panel" id="viewEnquiries">
   <div class="header-row"><div class="header-titles">
-    <div class="eyebrow">ENQUIRIES</div>
-    <h1>Enquiries</h1>
-    <p>Questions from Instagram DM and your website, in one place.</p>
+    <div class="eyebrow"><span class="eyebrow-dot"></span><span>ENQUIRIES</span></div>
+    <h1 class="headline-h1">Enquiries</h1>
+    <p class="header-subline">Questions from Instagram DM and your website, in one place.</p>
   </div></div>
   <div class="panel-card">
     <div class="enq-row"><div class="enq-ava">ZK</div><div class="enq-main"><b>Zainab Khan</b> · <span class="pill info">Emerald-Cut Ring</span><p>&ldquo;Is this available in a smaller size?&rdquo; — Instagram DM, 2 hours ago</p></div><span class="pill low">New</span></div>
@@ -3200,9 +3455,9 @@
 
 <section class="view-panel" id="viewCustomers">
   <div class="header-row"><div class="header-titles">
-    <div class="eyebrow">USER DATA</div>
-    <h1>Customers</h1>
-    <p>Everyone who has ordered from your store or asked you a question — their name and phone are saved with every order.</p>
+    <div class="eyebrow"><span class="eyebrow-dot"></span><span>CUSTOMERS</span></div>
+    <h1 class="headline-h1">Customers</h1>
+    <p class="header-subline">Everyone who has ordered from your store or asked you a question — their name and phone are saved with every order.</p>
   </div></div>
   <div class="panel-card">
     <table class="nm-table">
@@ -3227,6 +3482,28 @@
     </main>
 
   </div>
+
+  <!-- ========================================================================
+       COMMAND PALETTE (⌘K) — anti-slop rule: search lives in a palette modal,
+       not a parked input. Native <dialog> (Modern Web Guidance): showModal()
+       provides focus containment, Esc dismissal, inert background and focus
+       return to the trigger for free — no role/aria-modal/focus-trap code.
+       closedby="any" adds click-outside dismissal where supported; the JS
+       below carries the pointer-position fallback for other browsers.
+       ======================================================================== -->
+  <dialog class="cmdk" id="cmdkDialog" aria-label="Search Noor Maison" closedby="any">
+    <div class="cmdk-search-row">
+      <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="11" cy="11" r="8"></circle>
+        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+      </svg>
+      <input type="text" class="cmdk-input" id="cmdkInput" placeholder="Search pieces, orders, customers…" aria-label="Search pieces, orders, customers" autocomplete="off">
+      <kbd class="search-kbd">esc</kbd>
+    </div>
+    <ul class="cmdk-list" id="cmdkList" role="listbox" aria-label="Search results"></ul>
+    <p class="cmdk-empty" id="cmdkEmpty" hidden>Nothing matches — try a name or a piece.</p>
+    <div class="cmdk-foot"><span>↑↓ to move</span><span>↵ to open</span><span>esc to close</span></div>
+  </dialog>
 
   <!-- ========================================================================
        LIGHTWEIGHT JAVASCRIPT FOR DYNAMIC INTERACTIONS
@@ -3401,7 +3678,7 @@
         newCard.innerHTML = `
           <div class="task-left-cluster">
             <button class="task-checkbox" aria-label="Mark task done">
-              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <polyline points="20 6 9 17 4 12"></polyline>
               </svg>
             </button>
@@ -3436,19 +3713,160 @@
 
       newTaskSubmitBtn.addEventListener('click', addNewTask);
       newTaskInput.addEventListener('keydown', (e) => {
-        if (e.key === 'Enter') {
+        // isComposing guard (MWG ime-safe-enter-submit): Enter that confirms
+        // an IME composition must never submit the order mid-typing.
+        if (e.key === 'Enter' && !e.isComposing) {
           addNewTask();
         }
       });
 
-      // 7. KEYBOARD SHORTCUT (⌘K / Ctrl+K) FOR GLOBAL SEARCH
-      const globalSearchInput = document.getElementById('globalSearchInput');
+      // 7. COMMAND PALETTE (⌘K) — search moved out of the parked topbar input
+      //    into a palette modal (anti-slop rule). Items are scraped from the
+      //    page's own data (the five views, catalogue rows, customer rows,
+      //    order cards) so the palette can never drift from what the admin
+      //    actually shows. Native <dialog> gives Esc + focus return for free.
+      const cmdkDialog = document.getElementById('cmdkDialog');
+      const cmdkInput = document.getElementById('cmdkInput');
+      const cmdkList = document.getElementById('cmdkList');
+      const cmdkEmpty = document.getElementById('cmdkEmpty');
+      const searchTrigger = document.getElementById('searchTrigger');
+
+      const cmdkItems = [];
+      // Pages first — the five views, in sidebar group order
+      [['dashboard', 'Dashboard', 'Overview'], ['catalogue', 'Catalogue', 'Store'],
+       ['orders', 'Orders', 'Store'], ['customers', 'Customers', 'People'],
+       ['enquiries', 'Enquiries', 'People']].forEach(([view, label, sub]) => {
+        cmdkItems.push({ group: 'Go to', label, sub, view });
+      });
+      // Pieces from the catalogue table (piece + price columns)
+      document.querySelectorAll('#viewCatalogue .nm-table tbody tr').forEach(row => {
+        const cells = row.querySelectorAll('td');
+        if (cells.length >= 3) cmdkItems.push({ group: 'Pieces', label: cells[0].textContent.trim(), sub: cells[2].textContent.trim(), view: 'catalogue' });
+      });
+      // Customers from the customers table (name + piece columns)
+      document.querySelectorAll('#viewCustomers .nm-table tbody tr').forEach(row => {
+        const cells = row.querySelectorAll('td');
+        if (cells.length >= 3) cmdkItems.push({ group: 'Customers', label: cells[0].textContent.trim(), sub: cells[2].textContent.trim(), view: 'customers' });
+      });
+      // Orders from the order cards
+      document.querySelectorAll('#taskListContainer .task-item-title').forEach(el => {
+        cmdkItems.push({ group: 'Orders', label: el.textContent.trim(), sub: '', view: 'orders' });
+      });
+      // The one action
+      cmdkItems.push({ group: 'Actions', label: 'New order', sub: 'Add an order', view: 'orders', focus: '#newTaskInput' });
+
+      let cmdkVisible = [];
+      let cmdkSelected = 0;
+
+      function cmdkRender() {
+        const q = cmdkInput.value.trim().toLowerCase();
+        cmdkVisible = cmdkItems.filter(item => !q || item.label.toLowerCase().includes(q) || item.group.toLowerCase().includes(q));
+        cmdkSelected = 0;
+        cmdkEmpty.hidden = cmdkVisible.length > 0;
+        let html = '', lastGroup = '';
+        cmdkVisible.forEach((item, i) => {
+          if (item.group !== lastGroup) { html += `<li class="cmdk-group">${escapeHtml(item.group)}</li>`; lastGroup = item.group; }
+          html += `<li class="cmdk-item${i === 0 ? ' selected' : ''}" role="option" data-cmdk-index="${i}"><span>${escapeHtml(item.label)}</span>${item.sub ? `<span class="cmdk-item-sub">${escapeHtml(item.sub)}</span>` : ''}</li>`;
+        });
+        cmdkList.innerHTML = html;
+      }
+
+      function cmdkHighlight() {
+        cmdkList.querySelectorAll('.cmdk-item').forEach(el => {
+          const active = parseInt(el.getAttribute('data-cmdk-index'), 10) === cmdkSelected;
+          el.classList.toggle('selected', active);
+          if (active) el.scrollIntoView({ block: 'nearest' });
+        });
+      }
+
+      function cmdkChoose(item) {
+        if (!item) return;
+        cmdkDialog.close();
+        switchView(item.view);
+        if (item.focus) {
+          // Wait out the view-enter transition before focusing the field
+          setTimeout(() => { const f = document.querySelector(item.focus); if (f) f.focus(); }, 220);
+        }
+      }
+
+      function cmdkOpen() {
+        if (cmdkDialog.open) return;
+        cmdkInput.value = '';
+        cmdkRender();
+        cmdkDialog.showModal();
+        cmdkInput.focus();
+      }
+
+      searchTrigger.addEventListener('click', cmdkOpen);
       window.addEventListener('keydown', (e) => {
         if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
           e.preventDefault();
-          globalSearchInput.focus();
+          if (cmdkDialog.open) { cmdkDialog.close(); } else { cmdkOpen(); }
         }
       });
+
+      cmdkInput.addEventListener('input', cmdkRender);
+      cmdkInput.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+          e.preventDefault();
+          if (!cmdkVisible.length) return;
+          cmdkSelected = (cmdkSelected + (e.key === 'ArrowDown' ? 1 : -1) + cmdkVisible.length) % cmdkVisible.length;
+          cmdkHighlight();
+        } else if (e.key === 'Enter' && !e.isComposing) {
+          e.preventDefault();
+          cmdkChoose(cmdkVisible[cmdkSelected]);
+        }
+      });
+      cmdkList.addEventListener('click', (e) => {
+        const el = e.target.closest('.cmdk-item');
+        if (el) cmdkChoose(cmdkVisible[parseInt(el.getAttribute('data-cmdk-index'), 10)]);
+      });
+      cmdkList.addEventListener('mousemove', (e) => {
+        const el = e.target.closest('.cmdk-item');
+        if (el) { cmdkSelected = parseInt(el.getAttribute('data-cmdk-index'), 10); cmdkHighlight(); }
+      });
+
+      // Light-dismiss fallback for browsers without closedby support
+      // (Modern Web Guidance): judge by pointer position against the dialog
+      // box, and require press AND release outside, so a text-selection drag
+      // that ends on the backdrop does not dismiss the palette.
+      if (!('closedBy' in HTMLDialogElement.prototype)) {
+        let pressedOutside = false;
+        const isOutside = (e) => {
+          const r = cmdkDialog.getBoundingClientRect();
+          return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+        };
+        cmdkDialog.addEventListener('pointerdown', (e) => { pressedOutside = isOutside(e); });
+        cmdkDialog.addEventListener('pointerup', (e) => { if (pressedOutside && isOutside(e)) cmdkDialog.close(); });
+      }
+
+      // 8. STAT COUNT-UP (anti-slop micro-moment: the figures arrive alive).
+      //    One gentle 900ms ease-out sweep when the admin opens. The printed
+      //    HTML value is the no-JS fallback; reduced-motion keeps it static;
+      //    formatters keep the Indian formats (₹ lakh, en-IN commas) exact.
+      const statFormatters = {
+        lakh: v => '₹' + (v / 100000).toFixed(2) + 'L',
+        comma: v => Math.round(v).toLocaleString('en-IN'),
+        int: v => String(Math.round(v))
+      };
+      function countUpStats() {
+        const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        document.querySelectorAll('.stat-value[data-count]').forEach(el => {
+          const target = parseFloat(el.getAttribute('data-count'));
+          if (!isFinite(target)) return;
+          const format = statFormatters[el.getAttribute('data-format')] || statFormatters.int;
+          if (reduceMotion) { el.textContent = format(target); return; }
+          const duration = 900;
+          const start = performance.now();
+          (function tick(now) {
+            const p = Math.min((now - start) / duration, 1);
+            const eased = 1 - Math.pow(1 - p, 3);
+            el.textContent = format(target * eased);
+            if (p < 1) requestAnimationFrame(tick);
+          })(start);
+        });
+      }
+      countUpStats();
 
     });
   </script>
