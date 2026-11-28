@@ -2421,6 +2421,108 @@
   .enq-main b{font-size:14.5px}
   .enq-main p{font-size:13.5px;color:var(--muted);margin-top:2px;line-height:1.5}
   .nm-note{font-size:12.5px;color:var(--muted);margin-top:12px;line-height:1.55}
+
+  /* ---- Feldman interaction pass (2026-11-28 — ANTISLOP.md (c) supplement,
+     David Feldman @theecommguy; NOT Omar's rules). Catalogue price editing +
+     product delete, built on his ten interaction rules:
+       1 pulse to confirm success  -> the success popup's check draws + pulses
+       2 expand the same element   -> the price editor grows inside its cell
+       3 crossfade icons + blur    -> the row action icon morphs pencil <-> check
+       5 reveal with masks         -> popups enter through a clip-path wipe
+       6 stage the focus           -> popup backdrops dim AND blur the page
+       7 frequency of use          -> edit/confirm controls stay near-instant;
+                                      only the rare success moment animates
+       8 Fitts's law               -> whole price is a tap target; popup
+                                      buttons are full-width, 48px tall
+       9 Hick's law                -> delete asks exactly ONE question with
+                                      exactly TWO choices: Keep / Delete
+      10 Doherty threshold         -> the row updates the same tap (optimistic);
+                                      the popup is the feeling, not the wait
+     Both popups are native <dialog> on the ⌘K palette's pattern (showModal,
+     closedby="any", @starting-style entry, overscroll containment) per
+     Modern Web Guidance (dialog / animate-to-from-top-layer). */
+
+  .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+  /* Row action buttons: one 40px spec (44px on phone), quiet until hovered */
+  .row-act{width:40px;height:40px;border-radius:12px;border:1px solid transparent;background:transparent;color:var(--subtle);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;position:relative;transition:background 150ms ease,color 150ms ease}
+  .row-act svg{width:17px;height:17px}
+  .row-act:hover{background:#F6ECD4;color:var(--ink)}
+  .row-act:focus-visible{outline:2px solid var(--accent-emerald);outline-offset:1px}
+  .row-del:hover{background:#FBE9E4;color:#A12622}
+  .nm-row-actions{width:52px;text-align:right}
+
+  /* Price cell — the price itself is the edit control. The .editing class on
+     the cell drives the whole state machine in CSS: label out, input in,
+     cancel appears, and the action icon morphs (tip 3: the two icons are
+     stacked in one slot and crossfade with scale + blur, 180ms). */
+  .nm-price{white-space:nowrap}
+  .price-label{cursor:pointer;border-bottom:1px dotted var(--subtle)}
+  .price-cur{display:none;color:var(--muted);margin-right:2px}
+  .price-input{display:none;width:78px;font:inherit;color:var(--ink);background:#FFFFFF;border:1px solid var(--card-border);border-radius:10px;padding:6px 8px}
+  .price-input:focus{outline:2px solid var(--accent-emerald);outline-offset:0;border-color:transparent}
+  .price-input.invalid{border-color:#A12622;background:#FBE9E4}
+  .price-cancel{display:none}
+  .nm-price.editing .price-label{display:none}
+  .nm-price.editing .price-cur{display:inline}
+  .nm-price.editing .price-input{display:inline-block}
+  .nm-price.editing .price-cancel{display:inline-flex}
+  .price-act .ico{position:absolute;top:50%;left:50%;translate:-50% -50%;transition:opacity 180ms ease,transform 180ms ease,filter 180ms ease}
+  .price-act .ico-save{opacity:0;transform:scale(.5);filter:blur(4px)}
+  .nm-price.editing .price-act .ico-edit{opacity:0;transform:scale(1.5);filter:blur(4px)}
+  .nm-price.editing .price-act .ico-save{opacity:1;transform:scale(1);filter:blur(0)}
+  .nm-price.editing .price-act{background:linear-gradient(135deg,var(--accent-emerald) 0%,var(--accent-emerald-dark) 100%);color:#FFFFFF}
+  .nm-price.editing .price-act:hover{background:linear-gradient(135deg,var(--accent-emerald) 0%,var(--accent-emerald-dark) 100%);color:#FFFFFF}
+
+  /* A row on its way out after a confirmed delete: quick ease-in fade
+     (MWG group-element-transitions: exits ease in), then it is removed. */
+  .nm-table tbody tr.row-leaving{opacity:0;transition:opacity 200ms ease-in}
+
+  /* The two popups — same floating spec as the palette (translucent cream,
+     blur, 1px inner highlight, two-layer shadow), centred. Entry is a
+     masked wipe (tip 5): the card un-clips top-to-bottom while it fades and
+     rises, 240ms ease-out. Backdrop dims + blurs (tip 6). */
+  .nm-pop{border:none;padding:28px 24px 24px;width:min(380px,calc(100vw - 32px));margin:auto;border-radius:24px;background:rgba(250,246,238,.92);backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-filter:blur(18px) saturate(1.4);box-shadow:inset 0 1px 0 rgba(255,255,255,.65),0 2px 6px rgba(23,17,10,.12),0 24px 56px rgba(23,17,10,.28);color:var(--ink);font-family:inherit;text-align:center;opacity:0;transition-property:opacity,transform,clip-path,display,overlay;transition-duration:240ms;transition-timing-function:ease-out;transition-behavior:allow-discrete}
+  @media (prefers-reduced-motion: no-preference){ .nm-pop{transform:translateY(10px) scale(.97);clip-path:inset(0 0 100% 0 round 24px)} }
+  .nm-pop[open]{opacity:1}
+  .nm-pop[open]{ @starting-style{opacity:0} }
+  @media (prefers-reduced-motion: no-preference){ .nm-pop[open]{transform:translateY(0) scale(1);clip-path:inset(0 0 0% 0 round 24px)} .nm-pop[open]{ @starting-style{transform:translateY(10px) scale(.97);clip-path:inset(0 0 100% 0 round 24px)} } }
+  .nm-pop:modal{overscroll-behavior:contain}
+  .nm-pop::backdrop{background:rgba(23,17,10,0);backdrop-filter:blur(0px);-webkit-backdrop-filter:blur(0px);overflow:hidden;overscroll-behavior:contain;transition-property:background-color,backdrop-filter,display,overlay;transition-duration:240ms;transition-timing-function:ease-out;transition-behavior:allow-discrete}
+  .nm-pop[open]::backdrop{background:rgba(23,17,10,.45);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+  .nm-pop[open]::backdrop{ @starting-style{background:rgba(23,17,10,0);backdrop-filter:blur(0px);-webkit-backdrop-filter:blur(0px)} }
+
+  .nm-pop-eyebrow{font-size:10.5px;font-weight:800;letter-spacing:.18em;text-transform:uppercase;color:var(--subtle);margin-bottom:8px}
+  .nm-pop-title{font-family:'Cormorant Garamond',serif;font-size:26px;font-weight:600;line-height:1.15;margin-bottom:6px}
+  .nm-pop-sub{font-size:13px;font-weight:700;color:var(--accent-emerald-dark);margin-bottom:8px}
+  .nm-pop-body{font-size:14px;color:var(--muted);line-height:1.55;margin-bottom:20px}
+  /* Fitts: popup choices are big and close — full-width, 48px minimum */
+  .nm-pop-btn{display:flex;align-items:center;justify-content:center;width:100%;min-height:48px;padding:10px 18px;border-radius:999px;font-family:inherit;font-size:14.5px;font-weight:700;cursor:pointer;border:1px solid var(--card-border);background:#FFFFFF;color:var(--ink);transition:transform 150ms ease,box-shadow 150ms ease,background 150ms ease}
+  .nm-pop-btn:hover{transform:translateY(-1px)}
+  .nm-pop-btn:focus-visible{outline:2px solid var(--accent-emerald);outline-offset:2px}
+  .nm-pop-gold{background:linear-gradient(135deg,var(--accent-emerald) 0%,var(--accent-emerald-dark) 100%);color:#FFFFFF;border:none;box-shadow:0 4px 14px rgba(124,90,30,.3)}
+  .nm-pop-del{background:#A12622;color:#FFFFFF;border:none;box-shadow:0 4px 14px rgba(161,38,34,.28)}
+  .nm-pop-actions{display:flex;gap:10px}
+  .nm-pop-actions .nm-pop-btn{flex:1;width:auto}
+
+  /* Success badge — tip 1 made visible: the ring draws, the check draws
+     after it, then ONE soft pulse. Keyed off [open] so it replays every
+     time the popup opens. Reduced motion: static check, no pulse. */
+  .nm-pop-badge{width:64px;height:64px;margin:0 auto 14px;border-radius:50%;background:#F6ECD4;display:flex;align-items:center;justify-content:center;position:relative}
+  .nm-pop-badge::after{content:'';position:absolute;inset:0;border-radius:50%;border:2px solid var(--accent-emerald);opacity:0}
+  .nm-check{width:34px;height:34px;fill:none;stroke:var(--accent-emerald-dark);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+  .nm-check circle{stroke-dasharray:151;stroke-dashoffset:151}
+  .nm-check path{stroke-dasharray:36;stroke-dashoffset:36}
+  .nm-success[open] .nm-check circle{animation:nm-draw 500ms ease-out 60ms forwards}
+  .nm-success[open] .nm-check path{animation:nm-draw 320ms ease-out 480ms forwards}
+  .nm-success[open] .nm-pop-badge{animation:nm-badge-pop 550ms cubic-bezier(.22,1,.36,1) 420ms both}
+  .nm-success[open] .nm-pop-badge::after{animation:nm-ring-pulse 700ms ease-out 420ms both}
+  @keyframes nm-draw{to{stroke-dashoffset:0}}
+  @keyframes nm-badge-pop{0%{transform:scale(1)}35%{transform:scale(1.1)}100%{transform:scale(1)}}
+  @keyframes nm-ring-pulse{0%{opacity:.7;transform:scale(1)}100%{opacity:0;transform:scale(1.55)}}
+  @media (prefers-reduced-motion: reduce){ .nm-success[open] .nm-check circle,.nm-success[open] .nm-check path{animation:none;stroke-dashoffset:0} .nm-success[open] .nm-pop-badge,.nm-success[open] .nm-pop-badge::after{animation:none} }
+
+  @media (max-width:760px){ .row-act{width:44px;height:44px} .nm-pop-actions{flex-direction:column} .nm-pop-actions .nm-pop-btn{width:100%} }
   @media (max-width:760px){ .nm-table th:nth-child(2), .nm-table td:nth-child(2){display:none} .sample-chip{display:none} }
 </style>
 </head>
@@ -3406,21 +3508,25 @@
   <div class="header-row"><div class="header-titles">
     <div class="eyebrow"><span class="eyebrow-dot"></span><span>CATALOGUE</span></div>
     <h1 class="headline-h1">Catalogue</h1>
-    <p class="header-subline">9 pieces live on your store. Prices are sample for now — your real price list replaces them the day you send it.</p>
+    <p class="header-subline"><span id="pieceCount">9</span> pieces live on your store. Prices are sample for now — your real price list replaces them the day you send it. Tap any price to change it.</p>
   </div></div>
   <div class="panel-card">
     <table class="nm-table">
-      <thead><tr><th>Piece</th><th>Category</th><th>Price · sample</th><th>Stock</th><th>Status</th></tr></thead>
+      <thead><tr><th>Piece</th><th>Category</th><th>Price · sample</th><th>Stock</th><th>Status</th><th class="nm-actions-th"><span class="sr-only">Actions</span></th></tr></thead>
       <tbody>
-        <tr><td class="piece">The Clover Ring</td><td>Sapphire · Ring</td><td>₹4,999</td><td>12</td><td><span class="pill ok">In stock</span></td></tr>
-        <tr><td class="piece">Emerald-Cut Ring</td><td>Sapphire · Ring</td><td>₹5,499</td><td>4</td><td><span class="pill low">Low stock</span></td></tr>
-        <tr><td class="piece">Paisley Pearl Set</td><td>Necklace Set</td><td>₹7,999</td><td>8</td><td><span class="pill ok">In stock</span></td></tr>
-        <tr><td class="piece">Mint Leaf Set</td><td>Necklace Set</td><td>₹6,499</td><td>10</td><td><span class="pill ok">In stock</span></td></tr>
-        <tr><td class="piece">Gulposh Pendant Set</td><td>Necklace Set</td><td>₹5,999</td><td>7</td><td><span class="pill ok">In stock</span></td></tr>
-        <tr><td class="piece">Zari Hasli Set</td><td>Necklace Set</td><td>₹8,499</td><td>0</td><td><span class="pill out">Out of stock</span></td></tr>
-        <tr><td class="piece">Multicolour Floral Set</td><td>Necklace Set</td><td>₹6,999</td><td>9</td><td><span class="pill ok">In stock</span></td></tr>
-        <tr><td class="piece">Pastel Chandeliers</td><td>Earrings</td><td>₹3,499</td><td>15</td><td><span class="pill ok">In stock</span></td></tr>
-        <tr><td class="piece">Amethyst Jhumkas</td><td>Earrings</td><td>₹2,999</td><td>11</td><td><span class="pill ok">In stock</span></td></tr>
+        <!-- Feldman pass: the price cell is an inline editor (tap price or
+             pencil -> input grows in the same cell, icon morphs to a check,
+             confirm updates the row instantly and the success popup speaks).
+             The last cell deletes — always behind the confirmation popup. -->
+        <tr><td class="piece">The Clover Ring</td><td>Sapphire · Ring</td><td class="nm-price" data-price="4999"><span class="price-label" title="Edit price">₹4,999</span><span class="price-cur" aria-hidden="true">₹</span><input class="price-input" type="text" inputmode="numeric" autocomplete="off" value="4999" aria-label="Price in rupees for The Clover Ring"><button type="button" class="row-act price-act" aria-label="Edit price of The Clover Ring"><svg class="ico ico-edit" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg><svg class="ico ico-save" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></button><button type="button" class="row-act price-cancel" aria-label="Cancel editing price of The Clover Ring"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button></td><td>12</td><td><span class="pill ok">In stock</span></td><td class="nm-row-actions"><button type="button" class="row-act row-del" aria-label="Delete The Clover Ring"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg></button></td></tr>
+        <tr><td class="piece">Emerald-Cut Ring</td><td>Sapphire · Ring</td><td class="nm-price" data-price="5499"><span class="price-label" title="Edit price">₹5,499</span><span class="price-cur" aria-hidden="true">₹</span><input class="price-input" type="text" inputmode="numeric" autocomplete="off" value="5499" aria-label="Price in rupees for Emerald-Cut Ring"><button type="button" class="row-act price-act" aria-label="Edit price of Emerald-Cut Ring"><svg class="ico ico-edit" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg><svg class="ico ico-save" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></button><button type="button" class="row-act price-cancel" aria-label="Cancel editing price of Emerald-Cut Ring"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button></td><td>4</td><td><span class="pill low">Low stock</span></td><td class="nm-row-actions"><button type="button" class="row-act row-del" aria-label="Delete Emerald-Cut Ring"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg></button></td></tr>
+        <tr><td class="piece">Paisley Pearl Set</td><td>Necklace Set</td><td class="nm-price" data-price="7999"><span class="price-label" title="Edit price">₹7,999</span><span class="price-cur" aria-hidden="true">₹</span><input class="price-input" type="text" inputmode="numeric" autocomplete="off" value="7999" aria-label="Price in rupees for Paisley Pearl Set"><button type="button" class="row-act price-act" aria-label="Edit price of Paisley Pearl Set"><svg class="ico ico-edit" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg><svg class="ico ico-save" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></button><button type="button" class="row-act price-cancel" aria-label="Cancel editing price of Paisley Pearl Set"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button></td><td>8</td><td><span class="pill ok">In stock</span></td><td class="nm-row-actions"><button type="button" class="row-act row-del" aria-label="Delete Paisley Pearl Set"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg></button></td></tr>
+        <tr><td class="piece">Mint Leaf Set</td><td>Necklace Set</td><td class="nm-price" data-price="6499"><span class="price-label" title="Edit price">₹6,499</span><span class="price-cur" aria-hidden="true">₹</span><input class="price-input" type="text" inputmode="numeric" autocomplete="off" value="6499" aria-label="Price in rupees for Mint Leaf Set"><button type="button" class="row-act price-act" aria-label="Edit price of Mint Leaf Set"><svg class="ico ico-edit" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg><svg class="ico ico-save" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></button><button type="button" class="row-act price-cancel" aria-label="Cancel editing price of Mint Leaf Set"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button></td><td>10</td><td><span class="pill ok">In stock</span></td><td class="nm-row-actions"><button type="button" class="row-act row-del" aria-label="Delete Mint Leaf Set"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg></button></td></tr>
+        <tr><td class="piece">Gulposh Pendant Set</td><td>Necklace Set</td><td class="nm-price" data-price="5999"><span class="price-label" title="Edit price">₹5,999</span><span class="price-cur" aria-hidden="true">₹</span><input class="price-input" type="text" inputmode="numeric" autocomplete="off" value="5999" aria-label="Price in rupees for Gulposh Pendant Set"><button type="button" class="row-act price-act" aria-label="Edit price of Gulposh Pendant Set"><svg class="ico ico-edit" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg><svg class="ico ico-save" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></button><button type="button" class="row-act price-cancel" aria-label="Cancel editing price of Gulposh Pendant Set"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button></td><td>7</td><td><span class="pill ok">In stock</span></td><td class="nm-row-actions"><button type="button" class="row-act row-del" aria-label="Delete Gulposh Pendant Set"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg></button></td></tr>
+        <tr><td class="piece">Zari Hasli Set</td><td>Necklace Set</td><td class="nm-price" data-price="8499"><span class="price-label" title="Edit price">₹8,499</span><span class="price-cur" aria-hidden="true">₹</span><input class="price-input" type="text" inputmode="numeric" autocomplete="off" value="8499" aria-label="Price in rupees for Zari Hasli Set"><button type="button" class="row-act price-act" aria-label="Edit price of Zari Hasli Set"><svg class="ico ico-edit" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg><svg class="ico ico-save" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></button><button type="button" class="row-act price-cancel" aria-label="Cancel editing price of Zari Hasli Set"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button></td><td>0</td><td><span class="pill out">Out of stock</span></td><td class="nm-row-actions"><button type="button" class="row-act row-del" aria-label="Delete Zari Hasli Set"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg></button></td></tr>
+        <tr><td class="piece">Multicolour Floral Set</td><td>Necklace Set</td><td class="nm-price" data-price="6999"><span class="price-label" title="Edit price">₹6,999</span><span class="price-cur" aria-hidden="true">₹</span><input class="price-input" type="text" inputmode="numeric" autocomplete="off" value="6999" aria-label="Price in rupees for Multicolour Floral Set"><button type="button" class="row-act price-act" aria-label="Edit price of Multicolour Floral Set"><svg class="ico ico-edit" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg><svg class="ico ico-save" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></button><button type="button" class="row-act price-cancel" aria-label="Cancel editing price of Multicolour Floral Set"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button></td><td>9</td><td><span class="pill ok">In stock</span></td><td class="nm-row-actions"><button type="button" class="row-act row-del" aria-label="Delete Multicolour Floral Set"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg></button></td></tr>
+        <tr><td class="piece">Pastel Chandeliers</td><td>Earrings</td><td class="nm-price" data-price="3499"><span class="price-label" title="Edit price">₹3,499</span><span class="price-cur" aria-hidden="true">₹</span><input class="price-input" type="text" inputmode="numeric" autocomplete="off" value="3499" aria-label="Price in rupees for Pastel Chandeliers"><button type="button" class="row-act price-act" aria-label="Edit price of Pastel Chandeliers"><svg class="ico ico-edit" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg><svg class="ico ico-save" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></button><button type="button" class="row-act price-cancel" aria-label="Cancel editing price of Pastel Chandeliers"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button></td><td>15</td><td><span class="pill ok">In stock</span></td><td class="nm-row-actions"><button type="button" class="row-act row-del" aria-label="Delete Pastel Chandeliers"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg></button></td></tr>
+        <tr><td class="piece">Amethyst Jhumkas</td><td>Earrings</td><td class="nm-price" data-price="2999"><span class="price-label" title="Edit price">₹2,999</span><span class="price-cur" aria-hidden="true">₹</span><input class="price-input" type="text" inputmode="numeric" autocomplete="off" value="2999" aria-label="Price in rupees for Amethyst Jhumkas"><button type="button" class="row-act price-act" aria-label="Edit price of Amethyst Jhumkas"><svg class="ico ico-edit" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg><svg class="ico ico-save" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></button><button type="button" class="row-act price-cancel" aria-label="Cancel editing price of Amethyst Jhumkas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button></td><td>11</td><td><span class="pill ok">In stock</span></td><td class="nm-row-actions"><button type="button" class="row-act row-del" aria-label="Delete Amethyst Jhumkas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg></button></td></tr>
       </tbody>
     </table>
     <p class="nm-note">Stock matches your store today: Emerald-Cut Ring is low (4 left) and the Zari Hasli Set is out of stock.</p>
@@ -3503,6 +3609,34 @@
     <ul class="cmdk-list" id="cmdkList" role="listbox" aria-label="Search results"></ul>
     <p class="cmdk-empty" id="cmdkEmpty" hidden>Nothing matches — try a name or a piece.</p>
     <div class="cmdk-foot"><span>↑↓ to move</span><span>↵ to open</span><span>esc to close</span></div>
+  </dialog>
+
+  <!-- ======================================================================
+       FELDMAN POPUPS (2026-11-28) — the catalogue's two felt moments.
+       Success: after a price save or a confirmed delete, the check draws
+       itself and pulses (tip 1) instead of a flat "Saved" text swap.
+       Delete: nothing is removed until Saba confirms here — one question,
+       two big choices (tips 9 + 8), page dimmed and blurred behind (tip 6).
+       Both are native <dialog> on the palette's pattern.
+       ====================================================================== -->
+  <dialog class="nm-pop nm-success" id="nmSuccess" aria-labelledby="nmSuccessTitle" closedby="any">
+    <div class="nm-pop-badge" aria-hidden="true">
+      <svg class="nm-check" viewBox="0 0 52 52"><circle cx="26" cy="26" r="24"/><path d="M15 27l7.5 7.5L37 19"/></svg>
+    </div>
+    <h2 class="nm-pop-title" id="nmSuccessTitle">Price updated</h2>
+    <p class="nm-pop-body" id="nmSuccessBody"></p>
+    <button type="button" class="nm-pop-btn nm-pop-gold" id="nmSuccessDone">Done</button>
+  </dialog>
+
+  <dialog class="nm-pop nm-delete" id="nmDelete" aria-labelledby="nmDeleteTitle" closedby="any">
+    <p class="nm-pop-eyebrow">Remove a piece</p>
+    <h2 class="nm-pop-title" id="nmDeleteTitle"></h2>
+    <p class="nm-pop-sub" id="nmDeleteSub"></p>
+    <p class="nm-pop-body">It comes off your catalogue and your store right away, and this can&rsquo;t be undone. Keep it if you&rsquo;re not sure.</p>
+    <div class="nm-pop-actions">
+      <button type="button" class="nm-pop-btn" id="nmDeleteKeep">Keep it</button>
+      <button type="button" class="nm-pop-btn nm-pop-del" id="nmDeleteGo">Delete</button>
+    </div>
   </dialog>
 
   <!-- ========================================================================
@@ -3867,6 +4001,144 @@
         });
       }
       countUpStats();
+
+      // 9. CATALOGUE PRICE EDIT + DELETE — Feldman interaction pass
+      //    (ANTISLOP.md (c) supplement, David Feldman; see the CSS banner).
+      //    Demo behaviour, consistent with the page's other sample flows:
+      //    everything happens in-page, instantly — the row updates on the
+      //    same tap that confirms (Doherty, tip 10) and the popup that
+      //    follows is the FELT confirmation (tip 1), never a loading wait.
+      //    The ⌘K palette is kept in sync by hand (its items were scraped
+      //    from these rows at load): a saved price rewrites the item's sub,
+      //    a deleted piece drops its item.
+      const successDialog = document.getElementById('nmSuccess');
+      const deleteDialog = document.getElementById('nmDelete');
+      const inr = n => '₹' + n.toLocaleString('en-IN');
+
+      function paletteSyncPrice(name, priceText) {
+        const item = cmdkItems.find(i => i.group === 'Pieces' && i.label === name);
+        if (item) item.sub = priceText;
+      }
+      function paletteDropPiece(name) {
+        const ix = cmdkItems.findIndex(i => i.group === 'Pieces' && i.label === name);
+        if (ix >= 0) cmdkItems.splice(ix, 1);
+      }
+
+      // -- Success popup: shared by the price save and the delete confirm.
+      //    Auto-dismisses; Done closes it now; Esc / backdrop tap dismiss
+      //    (closedby="any"). The draw + pulse live in CSS, keyed off [open].
+      let successTimer = null;
+      function showSuccess(title, body) {
+        document.getElementById('nmSuccessTitle').textContent = title;
+        document.getElementById('nmSuccessBody').textContent = body;
+        if (successDialog.open) successDialog.close();
+        successDialog.showModal();
+        clearTimeout(successTimer);
+        successTimer = setTimeout(() => { if (successDialog.open) successDialog.close(); }, 3200);
+      }
+      document.getElementById('nmSuccessDone').addEventListener('click', () => successDialog.close());
+      successDialog.addEventListener('close', () => clearTimeout(successTimer));
+
+      // -- Price editing: one state machine per price cell, driven by the
+      //    .editing class (CSS swaps label/input and morphs the icon).
+      document.querySelectorAll('#viewCatalogue .nm-price').forEach(cell => {
+        const row = cell.closest('tr');
+        const name = row.querySelector('.piece').textContent.trim();
+        const label = cell.querySelector('.price-label');
+        const input = cell.querySelector('.price-input');
+        const actBtn = cell.querySelector('.price-act');
+        const cancelBtn = cell.querySelector('.price-cancel');
+
+        function enterEdit() {
+          input.value = cell.getAttribute('data-price');
+          input.classList.remove('invalid');
+          cell.classList.add('editing');
+          actBtn.setAttribute('aria-label', 'Save price of ' + name);
+          input.focus();
+          input.select();
+        }
+        function exitEdit() {
+          cell.classList.remove('editing');
+          actBtn.setAttribute('aria-label', 'Edit price of ' + name);
+        }
+        function save() {
+          // Validation is never cut: digits only, must be a real price.
+          const val = parseInt(String(input.value).replace(/[^0-9]/g, ''), 10);
+          if (!isFinite(val) || val <= 0) { input.classList.add('invalid'); input.focus(); return; }
+          input.classList.remove('invalid');
+          cell.setAttribute('data-price', String(val));
+          // Optimistic (tip 10): the new price is on the row NOW, in the
+          // same tap — the popup afterwards only confirms what she sees.
+          label.textContent = inr(val);
+          exitEdit();
+          paletteSyncPrice(name, inr(val));
+          showSuccess('Price updated', name + ' is now ' + inr(val) + ' on your store.');
+        }
+
+        // The action button is edit in view mode, save in edit mode — its
+        // icon morph (pencil -> check, tip 3) is the state change itself.
+        actBtn.addEventListener('click', () => { cell.classList.contains('editing') ? save() : enterEdit(); });
+        label.addEventListener('click', enterEdit);
+        cancelBtn.addEventListener('click', exitEdit);
+        input.addEventListener('input', () => input.classList.remove('invalid'));
+        input.addEventListener('keydown', (e) => {
+          // Same isComposing guard as the order form (MWG ime-safe-enter).
+          if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); save(); }
+          else if (e.key === 'Escape') { exitEdit(); }
+        });
+      });
+
+      // -- Delete: the trash button only ASKS. The row is untouched until
+      //    the Delete button inside the popup is tapped (Hick: one
+      //    question, two choices; Keep is first, so it takes the focus).
+      let pendingDeleteRow = null;
+      let pendingDeleteName = '';
+      document.querySelectorAll('#viewCatalogue .row-del').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const row = btn.closest('tr');
+          pendingDeleteRow = row;
+          pendingDeleteName = row.querySelector('.piece').textContent.trim();
+          const price = parseInt(row.querySelector('.nm-price').getAttribute('data-price'), 10);
+          document.getElementById('nmDeleteTitle').textContent = pendingDeleteName;
+          document.getElementById('nmDeleteSub').textContent = row.children[1].textContent.trim() + ' · ' + inr(price);
+          deleteDialog.showModal();
+        });
+      });
+      document.getElementById('nmDeleteKeep').addEventListener('click', () => deleteDialog.close());
+      document.getElementById('nmDeleteGo').addEventListener('click', () => {
+        // Capture before close(): the close event clears the pending refs.
+        const row = pendingDeleteRow;
+        const name = pendingDeleteName;
+        deleteDialog.close();
+        if (!row) return;
+        // The row fades (ease-in exit), then leaves; the count and the
+        // palette follow, and the success popup carries the moment.
+        row.classList.add('row-leaving');
+        setTimeout(() => {
+          row.remove();
+          paletteDropPiece(name);
+          const countEl = document.getElementById('pieceCount');
+          if (countEl) countEl.textContent = String(document.querySelectorAll('#viewCatalogue .nm-table tbody tr').length);
+          showSuccess('Removed from your store', name + ' is off your catalogue.');
+        }, 210);
+      });
+      // Any dismissal that isn't Delete (Keep, Esc, backdrop) forgets the row.
+      deleteDialog.addEventListener('close', () => { pendingDeleteRow = null; pendingDeleteName = ''; });
+
+      // Light-dismiss fallback for the two new dialogs, same pointer rule
+      // as the palette's (press AND release outside), for browsers without
+      // closedby support (Modern Web Guidance).
+      if (!('closedBy' in HTMLDialogElement.prototype)) {
+        [successDialog, deleteDialog].forEach(dlg => {
+          let pressedOutside = false;
+          const isOutside = (e) => {
+            const r = dlg.getBoundingClientRect();
+            return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+          };
+          dlg.addEventListener('pointerdown', (e) => { pressedOutside = isOutside(e); });
+          dlg.addEventListener('pointerup', (e) => { if (pressedOutside && isOutside(e)) dlg.close(); });
+        });
+      }
 
     });
   </script>
